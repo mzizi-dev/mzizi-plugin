@@ -1,0 +1,51 @@
+# Installs what is already published, the way someone who has never signed in to GitHub does:
+# from this repository's address and from the registry's marketplace, which points here.
+# It reads GitHub, not the checkout, so it runs after a merge and never blocks one.
+name: Published install
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: published-install
+  cancel-in-progress: false
+
+jobs:
+  install:
+    name: install from ${{ matrix.address }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        address: [mzizi-dev/mzizi-plugin, mzizi-dev/mzizi-registry]
+    env:
+      CLAUDE_CODE: "2.1.354"
+      CODEX: "0.179.0"
+      ADDRESS: ${{ matrix.address }}
+      GIT_TERMINAL_PROMPT: "0"
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Install both clients
+        run: npm install -g "@anthropic-ai/claude-code@$CLAUDE_CODE" "@openai/codex@$CODEX"
+      - name: Install both plugins in Claude Code
+        run: |
+          claude plugin marketplace add "$ADDRESS"
+          claude plugin install mzizi@mzizi
+          claude plugin install mzizi-dev@mzizi
+          claude plugin list | tee /tmp/claude.txt
+          grep -q 'mzizi@mzizi' /tmp/claude.txt
+          grep -q 'mzizi-dev@mzizi' /tmp/claude.txt
+      - name: Install the public plugin in Codex
+        run: |
+          codex plugin marketplace add "$ADDRESS"
+          codex plugin add mzizi@mzizi
+          codex plugin list | tee /tmp/codex.txt
+          grep -q 'mzizi@mzizi' /tmp/codex.txt
