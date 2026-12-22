@@ -18,7 +18,7 @@ codex plugin marketplace add mzizi-dev/mzizi-plugin
 codex plugin add mzizi@mzizi
 ```
 
-If you already installed Mzizi from `mzizi-dev/mzizi-registry`, you have nothing to do: that marketplace now points here. To move over yourself, run `/plugin marketplace remove mzizi`, then the two lines above. Removing a marketplace also removes its plugins, so the second line is needed too.
+Already have Mzizi from `mzizi-dev/mzizi-registry`? You can leave it: that marketplace points here, so updates keep coming. To switch to this address, remove the old one first, because both are called `mzizi`: `/plugin marketplace remove mzizi` in Claude Code, or `codex plugin marketplace remove mzizi` in Codex. Then run the two install lines above.
 
 ## What you get
 
