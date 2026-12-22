@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Required checks must also report on a merge queue's ref.
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  shape:
+    name: plugin shape and skills
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Tests
+        run: node --test "tests/*.test.mjs"
+      - name: The skills are the pinned package, byte for byte
+        run: node scripts/sync-skills.mjs --check
+
+  # What a user does: validate, add the marketplace, install. No sign-in is needed.
+  install:
+    name: installs in Claude Code and Codex
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLAUDE_CODE: "2.1.354"
+      CODEX: "0.179.0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Install both clients
+        run: npm install -g "@anthropic-ai/claude-code@$CLAUDE_CODE" "@openai/codex@$CODEX"
+      - name: Validate
+        run: |
+          claude plugin validate .
+          claude plugin validate plugins/mzizi
+          claude plugin validate plugins/mzizi-dev
+      - name: Test the hooks module
+        run: claude plugin test plugins/mzizi-dev
+      - name: Install both plugins in Claude Code
+        run: |
+          claude plugin marketplace add ./
+          claude plugin install mzizi@mzizi
+          claude plugin install mzizi-dev@mzizi
+          claude plugin list | tee /tmp/claude.txt
+          grep -q 'mzizi@mzizi' /tmp/claude.txt
+          grep -q 'mzizi-dev@mzizi' /tmp/claude.txt
+      - name: Install the public plugin in Codex
+        run: |
+          codex plugin marketplace add "$PWD"
+          codex plugin add mzizi@mzizi
+          codex plugin list | tee /tmp/codex.txt
+          grep -q 'mzizi@mzizi' /tmp/codex.txt
+
+  secrets:
+    name: secret scan
+    uses: mzizi-dev/.github/.github/workflows/reusable-gitleaks.yml@1f52e2475c29359ab2adf8cc2439021c9d278d7f # main, 2026-12-22

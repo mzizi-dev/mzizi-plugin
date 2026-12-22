@@ -1,0 +1,94 @@
+# Keeps both plugins on the latest @nyuchi/mzizi-skills. When npm has a newer version it
+# opens one pull request that copies the skills in, raises both plugins' minor version and
+# adds the changelog entry, and sets it to merge once every required check passes. When
+# npm has nothing newer it ends without a trace: no branch, no pull request.
+#
+# It runs when the skills package is published (a repository_dispatch from the publishing
+# workflow), and four times a day in case that message is lost.
+#
+# A pull request opened with the run's own token starts no checks and could never merge,
+# so it uses the org's RELEASE_BUMP_TOKEN. Without it the run fails and says so. A new
+# major version of the skills also fails the run: a person takes those.
+name: Follow skills
+
+on:
+  repository_dispatch:
+    types: [skills-released]
+  schedule:
+    - cron: "23 1,7,13,19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: follow-skills
+  cancel-in-progress: false
+
+jobs:
+  follow:
+    name: Take the latest skills
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          package-manager-cache: false
+
+      - name: Copy the latest skills in
+        id: sync
+        run: |
+          set -euo pipefail
+          node scripts/sync-skills.mjs --update
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          node --test "tests/*.test.mjs"
+          {
+            echo "changed=true"
+            echo "version=$(node -p 'require("./skills.json").version')"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Open the pull request
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_BUMP_TOKEN }}
+          VERSION: ${{ steps.sync.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::error::Skills $VERSION is out, but this repository cannot read RELEASE_BUMP_TOKEN, so no pull request was opened."
+            exit 1
+          fi
+          branch="skills/$VERSION"
+          open="$(gh pr list --head "$branch" --state open --json url --jq '.[].url')"
+          if [ -n "$open" ]; then
+            echo "Already open: $open"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add -A
+          git commit -m "chore(skills): take @nyuchi/mzizi-skills $VERSION"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force "$remote" "$branch"
+          {
+            echo "\`@nyuchi/mzizi-skills\` $VERSION is on npm. This copies its skills into both plugins"
+            echo "and raises their versions, so installed copies update."
+            echo
+            echo "Opened by \`.github/workflows/follow-skills.yml\`. It merges when every required check passes."
+            echo
+            echo "No issue: automated skills update."
+          } > "$RUNNER_TEMP/body.md"
+          url="$(gh pr create --base main --head "$branch" \
+            --title "chore(skills): take @nyuchi/mzizi-skills $VERSION" \
+            --body-file "$RUNNER_TEMP/body.md")"
+          gh pr merge "$url" --squash --auto
+          echo "Opened $url" >> "$GITHUB_STEP_SUMMARY"

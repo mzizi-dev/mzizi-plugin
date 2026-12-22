@@ -1,0 +1,60 @@
+# A merge to main is the release: both marketplaces read main. This records it, with a tag
+# <plugin>--v<version> (the form Claude Code resolves plugin versions from) and a GitHub
+# release whose notes are the version's CHANGELOG.md section. A version already released is
+# left alone, so it is safe on every push.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Tag new plugin versions
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Release what is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          for plugin in mzizi-dev mzizi; do
+            version="$(jq -r .version "plugins/$plugin/.claude-plugin/plugin.json")"
+            tag="$plugin--v$version"
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "$tag is already released"
+              continue
+            fi
+            # The section whose heading names this version, without the heading.
+            awk -v want="$plugin $version" '
+              /^## / { on = 0; n = split(substr($0, 4), part, /, | \(/)
+                       for (i = 1; i <= n; i++) if (part[i] == want) on = 1
+                       next }
+              on' CHANGELOG.md > notes.md
+            if ! grep -q '[^[:space:]]' notes.md; then
+              echo "::error::CHANGELOG.md has no section for $plugin $version"
+              exit 1
+            fi
+            latest=false
+            [ "$plugin" = mzizi ] && latest=true
+            # A draft first, then published once: published releases cannot be edited.
+            gh release create "$tag" --target "$GITHUB_SHA" --draft \
+              --title "$plugin $version" --notes-file notes.md --latest="$latest"
+            gh release edit "$tag" --draft=false --latest="$latest"
+          done

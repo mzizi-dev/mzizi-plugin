@@ -1,0 +1,23 @@
+{
+  "name": "mzizi",
+  "owner": {
+    "name": "Mzizi",
+    "email": "support@bundu.org",
+    "url": "https://mzizi.dev"
+  },
+  "metadata": {
+    "description": "The public Mzizi Claude Code marketplace: `mzizi`, the Mzizi agent skills and the Mzizi MCP (Markdown and an MCP connection only), and `mzizi-dev`, the dev workflow skills, their scripts and the house-rules hooks."
+  },
+  "plugins": [
+    {
+      "name": "mzizi",
+      "source": "./plugins/mzizi",
+      "description": "Seven Mzizi agent skills (@nyuchi/mzizi-skills 0.26.0, with mukoko-design), /mzizi:component and /mzizi:scaffold, the fundi agent, and the Mzizi MCP at mcp.mzizi.dev, free with no account. Markdown and an MCP connection only."
+    },
+    {
+      "name": "mzizi-dev",
+      "source": "./plugins/mzizi-dev",
+      "description": "Mzizi's dev workflow: digital-hygiene, progress-report, ship-release, registry-propagation and pr-gates, with their shell scripts, and the Mzizi house-rules hooks."
+    }
+  ]
+}

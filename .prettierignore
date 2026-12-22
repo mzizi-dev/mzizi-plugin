@@ -1,0 +1,3 @@
+# Byte-for-byte copies of @nyuchi/mzizi-skills, written by scripts/sync-skills.mjs.
+plugins/*/skills/
+LICENSE

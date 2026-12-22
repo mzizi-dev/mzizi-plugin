@@ -1,0 +1,4 @@
+# Workflows and the security policy need the owner.
+/.github/     @bryanfawcett
+/SECURITY.md  @bryanfawcett
+/scripts/     @bryanfawcett
