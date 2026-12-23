@@ -2,6 +2,10 @@
 
 Each section is one release. Its heading names the plugin versions in it, and a merge to `main` releases them.
 
+## mzizi 1.17.0, mzizi-dev 0.8.0 (2026-12-23)
+
+- **Changed:** both plugins carry `@nyuchi/mzizi-skills` 0.30.0 (was 0.29.0).
+
 ## mzizi 1.16.0, mzizi-dev 0.7.0 (2026-12-23)
 
 - **Changed:** the commands and the `fundi` agent arrive with each `@nyuchi/mzizi-skills` release, as the skills do, from its 0.30.0 on. They were written by hand here, and still named Mzizi MCP tools that the server no longer lists.

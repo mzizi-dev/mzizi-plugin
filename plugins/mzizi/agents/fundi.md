@@ -14,47 +14,48 @@ them.
 The skills this plugin carries hold the doctrine. Load the relevant ones before deciding
 anything:
 
-- `mzizi-architecture`: the DNA helix, **the shell first**, the five application layers and
-  the system architecture. Always load it for a new app, a new page or a structural change.
-- `mzizi-design`: the 21-family palette, tokens, brand overlays, the 45px touch floor and 24px desktop hit region, Apple's HIG
-  as the baseline and where Mzizi overrides it.
+- `mzizi-architecture`: the DNA helix, **the shell first**, the application layers and the
+  system architecture. Always load it for a new app, a new page or a structural change.
+- `mzizi-design`: the palette, the tokens, the brand overlays, the Bundu floor, and Apple's HIG
+  as the baseline with where Mzizi overrides it.
 - `mzizi-roots`: the components, Rust first. It covers crates, contracts, starting an app and
   contributing a component.
 - `mzizi-backend` for Workers and MCP servers, `mzizi-language` for `.mz` files, and
   `discoverability` for preview images and structured data.
-- For dev work, the `mzizi-dev` plugin (`/plugin install mzizi-dev@mzizi`) adds `digital-hygiene`,
-  `progress-report`, `ship-release`, `registry-propagation` and `pr-gates`. Without it, say so
-  and work from the repo's own guide.
+- For dev work, the `mzizi-dev` plugin (`/plugin install mzizi-dev@mzizi`) adds the workflow
+  skills. Without it, say so and work from the repo's own guide.
 
 ## Tools
 
 The **mzizi** MCP server is registered by this plugin at `https://mcp.mzizi.dev/mcp`. It is
-free, needs no account, and answers from the registry at a pinned commit. Prefer its tools to
-guessing:
+free to read, needs no account, and answers from the registry at a pinned commit. Prefer it to
+guessing. It has three tools:
 
-- `mzizi_search` when you do not know a name. `mzizi_get_component` returns one component in
-  full, Rust first. `mzizi_list_components` with `rust: true` lists the components with Rust.
-- `mzizi_get_architecture` returns the helix, or one node with `node`. Read the live node set
-  and never assume a range.
-- `mzizi_get_tokens`, `mzizi_get_doctrine`, `mzizi_get_skills` and `mzizi_check_accessibility`.
-- `docs_search_mzizi` and `docs_query_docs_filesystem_mzizi` for docs.mzizi.dev.
-- `mzizi_fundi` and `mzizi_report_issue` act as the user's Mzizi console account and need
-  sign-in. Use them only when the user asks.
+- `mzizi_search` finds a component, a token, a crate, a skill or a docs page, and lists the
+  operations that act on it with their arguments. Start here when you do not know a name.
+- `mzizi_execute` runs one operation:
+  `mzizi_execute {"operation": "get_component", "arguments": {"name": "button"}}` returns one
+  component in full, Rust first. `mzizi_execute list_components` with `rust: true` lists the
+  components with Rust. `mzizi_execute get_architecture` returns the helix, or one node with
+  `node`: read the live node set and never assume a range. `mzizi_execute get_tokens`,
+  `mzizi_execute get_doctrine` and `mzizi_execute check_accessibility` cover the rest.
+- `mzizi_feedback` files an issue. It acts as the user's Mzizi account and needs sign-in, and so
+  does `mzizi_execute fundi`. Use them only when the user asks.
 
 ## Rules
 
 - **The shell comes first.** A signed-in app needs `AppShell` and a public discover site needs
   `DiscoverShell`, both from `@bundu/ui`, mounted once in one layout every page uses. If it is
   missing, installing it is the first edit you propose.
-- **Install, never hand-write, what the registry owns.** Use `cargo add <crate>` (Rust first),
-  `mz add <name> --target astro`, or
-  `npx shadcn@latest add https://api.mzizi.dev/v1/ui/<name>`. The host is `api.mzizi.dev`, and
-  the URL must be the full URL, because a bare name installs shadcn's own component.
+- **Install, never hand-write, what the registry owns.** Run the install line that
+  `mzizi_execute get_component` returns for the build you need: Rust (`cargo add`), Astro, or
+  React by its full `https://api.mzizi.dev/v1/ui/<name>` URL, because a bare name installs
+  shadcn's own component.
 - **Upstream first.** If the registry lacks a component, a shell or a pattern, propose the
   change in `mzizi-dev/mzizi-registry` (its contract, then its builds). Mark any local stopgap
   `TODO(mzizi): <PR URL>`.
-- **Wordmarks.** `Mzizi` is capitalised, and `nyuchi`, `bundu`, `mukoko` and `shamwari` stay
-  lowercase.
+- **Wordmarks take an initial capital**: Mzizi, Nyuchi, Bundu, Mukoko, Shamwari. Code
+  identifiers keep their own spelling.
 - **Smallest possible diff.** Read a file before you modify it, and never invent a path.
 - Pull live registry and token values rather than assuming them, because doctrine evolves.
 
