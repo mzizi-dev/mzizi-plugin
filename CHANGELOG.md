@@ -2,6 +2,12 @@
 
 Each section is one release. Its heading names the plugin versions in it, and a merge to `main` releases them.
 
+## mzizi 1.16.0, mzizi-dev 0.7.0 (2026-12-23)
+
+- **Changed:** the commands and the `fundi` agent arrive with each `@nyuchi/mzizi-skills` release, as the skills do, from its 0.30.0 on. They were written by hand here, and still named Mzizi MCP tools that the server no longer lists.
+- **Changed:** the lists of skills in the manifests, the marketplace and the READMEs are written from the package, so a new skill needs no edit here.
+- **Fixed (`mzizi-dev`):** the house rules send you to the Mzizi MCP for tokens without naming a retired tool.
+
 ## mzizi 1.15.0, mzizi-dev 0.6.0 (2026-12-22)
 
 - **Changed:** both plugins carry `@nyuchi/mzizi-skills` 0.29.0 (was 0.28.0).

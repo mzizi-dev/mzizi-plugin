@@ -1,5 +1,5 @@
 # Keeps both plugins on the latest @nyuchi/mzizi-skills. When npm has a newer version it
-# opens one pull request that copies the skills in, raises both plugins' minor version and
+# opens one pull request that copies the skills, the commands and the fundi agent in, raises both plugins' minor version and
 # adds the changelog entry, and sets it to merge once every required check passes. When
 # npm has nothing newer it ends without a trace: no branch, no pull request.
 #
@@ -91,7 +91,7 @@ jobs:
           remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git push --force "$remote" "$branch"
           {
-            echo "\`@nyuchi/mzizi-skills\` $VERSION is on npm. This copies its skills into both plugins"
+            echo "\`@nyuchi/mzizi-skills\` $VERSION is on npm. This copies what it carries into both plugins"
             echo "and raises their versions, so installed copies update."
             echo
             echo "Opened by \`.github/workflows/follow-skills.yml\`. It merges when every required check passes."

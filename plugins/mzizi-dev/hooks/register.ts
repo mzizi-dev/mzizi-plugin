@@ -4,7 +4,7 @@ import type { Register } from "claude-code";
 const HOUSE_RULES = [
   "Mzizi house rules (from the mzizi-dev plugin):",
   "- Check remote state before acting or asking: fetch the branch, read the open issues and PRs, and read the coordination board (nyuchi/nyuchi-api#407). Work moves between sessions; never plan from memory.",
-  "- Mzizi is the rule. Colours, spacing, radius and type come from Mzizi tokens (mzizi_get_tokens on the Mzizi MCP, or @bundu/ui). Never type a raw hex or invent a value; if a token is missing, add it to mzizi-registry first.",
+  "- Mzizi is the rule. Colours, spacing, radius and type come from Mzizi tokens (the Mzizi MCP, or @bundu/ui). Never type a raw hex or invent a value; if a token is missing, add it to mzizi-registry first.",
   "- Every PR adds a CHANGELOG entry under [Unreleased] and references its issue (Refs #n).",
   "- Merge through the merge queue (squash, auto-merge once ready). Never use --admin. Never close a conflicting PR: resolve it.",
   "- Report what was measured and say what was not verified.",
@@ -26,7 +26,7 @@ function rawHex(path: string, text: string): string | undefined {
 
 const deny = (path: string, hex: string) => ({
   deny:
-    `mzizi: ${hex} in ${path} is a raw colour. Use a Mzizi token (mzizi_get_tokens on the Mzizi MCP, or the @bundu/ui CSS variables). ` +
+    `mzizi: ${hex} in ${path} is a raw colour. Use a Mzizi token (from the Mzizi MCP, or the @bundu/ui CSS variables). ` +
     `If the token does not exist, add it to mzizi-registry first. A deliberate literal can carry a "${OPT_OUT}" comment.`,
 });
 

@@ -7,11 +7,23 @@
 
 The dev workflow for agents and maintainers. It is the second plugin in this marketplace; the first, `mzizi`, is the public one (skills and the Mzizi MCP, no scripts). This one ships code that runs on your machine, so it is installed from this marketplace and is not submitted to the Claude plugin directory, which holds such plugins for review.
 
-| Part                | Where     | What it does                                                                                                                                                                                                                                                                                                                        |
-| ------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The dev skills      | `skills/` | `digital-hygiene`, `progress-report`, `ship-release`, `registry-propagation` and `pr-gates`: a byte-for-byte copy from `@nyuchi/mzizi-skills`, kept current by a workflow in this repository. Never edit by hand.                                                                                                                   |
-| Their shell scripts | `skills/` | `hygiene.sh`, `progress.sh` and `verify-live.sh`, one in each of the first three skills. They are portable bash. `progress.sh` and `verify-live.sh` are read-only. `hygiene.sh` makes clones and worktrees (`clone`, `worktree`); its deleting commands (`prune`, `tmp`, `close`, `sweep`) are a dry run unless you pass `--apply`. |
-| The house rules     | `hooks/`  | A hooks module, described below.                                                                                                                                                                                                                                                                                                    |
+| Part                | Where     | What it does                                                                                                                                                                                                                                                                                 |
+| ------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The dev skills      | `skills/` | The ones listed below: a byte-for-byte copy from `@nyuchi/mzizi-skills`, kept current by a workflow in this repository. Never edit by hand.                                                                                                                                                  |
+| Their shell scripts | `skills/` | `hygiene.sh`, `progress.sh` and `verify-live.sh`. They are portable bash. `progress.sh` and `verify-live.sh` are read-only. `hygiene.sh` makes clones and worktrees (`clone`, `worktree`); its deleting commands (`prune`, `tmp`, `close`, `sweep`) are a dry run unless you pass `--apply`. |
+| The house rules     | `hooks/`  | A hooks module, described below.                                                                                                                                                                                                                                                             |
+
+## The skills
+
+<!-- skills: written by scripts/sync-skills.mjs -->
+
+- [`digital-hygiene`](./skills/digital-hygiene/SKILL.md)
+- [`progress-report`](./skills/progress-report/SKILL.md)
+- [`ship-release`](./skills/ship-release/SKILL.md)
+- [`registry-propagation`](./skills/registry-propagation/SKILL.md)
+- [`pr-gates`](./skills/pr-gates/SKILL.md)
+
+<!-- /skills -->
 
 ## The house rules hooks
 
