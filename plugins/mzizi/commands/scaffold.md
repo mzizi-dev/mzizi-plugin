@@ -15,13 +15,13 @@ and where Mzizi overrides it) and `mzizi-roots` (the components, Rust first).
    needs `DiscoverShell`, both from `@bundu/ui`, mounted in one layout that every page uses.
    Run the check in the `mzizi-architecture` skill. If the shell is missing, installing it is
    step one of the plan, before anything else.
-3. **Decide what "Mzizi-aligned" means for this goal** with the MCP tools: `mzizi_search`,
-   `mzizi_get_component`, `mzizi_get_tokens`, `mzizi_get_architecture`, `mzizi_get_doctrine`.
-   Read the live values; never assume them.
+3. **Decide what "Mzizi-aligned" means for this goal** from the Mzizi MCP. `mzizi_search` finds
+   what exists; `mzizi_execute get_component`, `mzizi_execute get_tokens`,
+   `mzizi_execute get_architecture` and `mzizi_execute get_doctrine` read it. Read the live
+   values; never assume them.
 4. **Propose the smallest set of edits**: the shell if missing, the tokens and the brand overlay,
-   and the components to install (`cargo add …`, `mz add <name> --target astro`, or
-   `npx shadcn@latest add https://api.mzizi.dev/v1/ui/<name>`, always the full URL). If the
-   registry lacks something the goal needs, propose the upstream change in
+   and the components to install, each with the install line `mzizi_execute get_component`
+   returns. If the registry lacks something the goal needs, propose the upstream change in
    `mzizi-dev/mzizi-registry` rather than a local fork.
 
 Present the plan for review first. Do not write files until the user approves.
