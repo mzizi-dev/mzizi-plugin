@@ -22,16 +22,16 @@ Already have Mzizi from `mzizi-dev/mzizi-registry`? You can leave it: that marke
 
 ## What you get
 
-| Plugin                             | For                            | What is in it                                                                                                                                                    |
-| ---------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`mzizi`](./plugins/mzizi)         | Anyone building with Mzizi     | Seven skills, `/mzizi:component`, `/mzizi:scaffold`, the fundi agent and the [Mzizi MCP](https://docs.mzizi.dev/toolchain/mcp). It runs nothing on your machine. |
-| [`mzizi-dev`](./plugins/mzizi-dev) | People working on Mzizi itself | Five workflow skills with their shell scripts, and the house-rules hooks. Claude Code only.                                                                      |
+| Plugin                             | For                            | What is in it                                                                                                                                                        |
+| ---------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`mzizi`](./plugins/mzizi)         | Anyone building with Mzizi     | The Mzizi skills, `/mzizi:component`, `/mzizi:scaffold`, the fundi agent and the [Mzizi MCP](https://docs.mzizi.dev/toolchain/mcp). It runs nothing on your machine. |
+| [`mzizi-dev`](./plugins/mzizi-dev) | People working on Mzizi itself | The workflow skills with their shell scripts, and the house-rules hooks. Claude Code only.                                                                           |
 
 They are two plugins so that the one most people want stays free of scripts.
 
 ## How it stays current
 
-The skills are written in one place and published to npm as [`@nyuchi/mzizi-skills`](https://www.npmjs.com/package/@nyuchi/mzizi-skills). When a new version is published, [a workflow](./.github/workflows/follow-skills.yml) here copies it in, raises both plugins' versions, adds the changelog entry and opens a pull request that merges once every check passes. Component data is not copied at all: the plugin asks the Mzizi MCP, which reads [the registry](https://github.com/mzizi-dev/mzizi-registry).
+The skills, the two commands and the fundi agent are written in one place and published to npm as [`@nyuchi/mzizi-skills`](https://www.npmjs.com/package/@nyuchi/mzizi-skills). When a new version is published, [a workflow](./.github/workflows/follow-skills.yml) here copies it in, writes the lists of skills, raises both plugins' versions, adds the changelog entry and opens a pull request that merges once every check passes. Component data is not copied at all: the plugin asks the Mzizi MCP, which reads [the registry](https://github.com/mzizi-dev/mzizi-registry).
 
 ## Contributing
 

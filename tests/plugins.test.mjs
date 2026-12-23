@@ -74,27 +74,27 @@ describe("versions", () => {
     }
   });
 
-  it("every description names the skills version it carries", () => {
-    const wanted = `${pin.package} ${pin.version}`;
+  it("every description and README names the skills it carries, at their version", () => {
     const market = json(".claude-plugin/marketplace.json");
-    for (const d of [
-      pub.description,
-      dev.description,
-      market.plugins[0].description,
-      portable.extensions["com.openai"].interface.longDescription,
-    ])
-      assert.ok(d.includes(wanted), `not "${wanted}": ${d}`);
-  });
-
-  it("the descriptions and READMEs name every skill", () => {
-    for (const [dir, manifest] of [
-      ["plugins/mzizi", pub],
-      ["plugins/mzizi-dev", dev],
-    ])
-      for (const skill of folders(`${dir}/skills`)) {
-        assert.ok(manifest.description.includes(skill), skill);
-        assert.ok(text(`${dir}/README.md`).includes(`\`${skill}\``), skill);
+    for (const [dir, descriptions] of [
+      [
+        "plugins/mzizi",
+        [
+          pub.description,
+          market.plugins[0].description,
+          portable.extensions["com.openai"].interface.longDescription,
+        ],
+      ],
+      ["plugins/mzizi-dev", [dev.description, market.plugins[1].description]],
+    ]) {
+      const skills = folders(`${dir}/skills`);
+      for (const d of descriptions) {
+        assert.ok(d.includes(`${pin.package} ${pin.version}: `), d);
+        for (const skill of skills) assert.ok(d.includes(skill), `${skill}: ${d}`);
       }
+      for (const skill of skills)
+        assert.ok(text(`${dir}/README.md`).includes(`(./skills/${skill}/SKILL.md)`), skill);
+    }
   });
 });
 
