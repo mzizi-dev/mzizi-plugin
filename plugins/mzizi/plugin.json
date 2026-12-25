@@ -37,12 +37,16 @@
         "category": "Developer Tools",
         "capabilities": ["Search components", "Read skills, tokens and docs"],
         "websiteURL": "https://mzizi.dev",
+        "privacyPolicyURL": "https://mzizi.dev/legal/privacy",
+        "termsOfServiceURL": "https://mzizi.dev/legal/terms",
         "defaultPrompt": [
           "Find the Mzizi component for a status badge, Rust first.",
           "Check this colour pair against the Mzizi contrast floor.",
           "Show me the Mzizi architecture for an app shell."
         ],
-        "brandColor": "#4A616B"
+        "brandColor": "#4A616B",
+        "composerIcon": "./assets/logo.png",
+        "logo": "./assets/logo.png"
       }
     }
   }
