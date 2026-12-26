@@ -2,6 +2,11 @@
 
 Each section is one release. Its heading names the plugin versions in it, and a merge to `main` releases them.
 
+## mzizi 1.21.0 (2026-12-26)
+
+- **Added:** the Codex and ChatGPT listing has Mzizi's logo, privacy notice and terms.
+- **Changed:** the plugin's icon is the current Mzizi mark, the tree.
+
 ## mzizi 1.20.0, mzizi-dev 0.11.0 (2026-12-26)
 
 - **Changed:** both plugins carry `@nyuchi/mzizi-skills` 0.33.0 (was 0.32.0).
