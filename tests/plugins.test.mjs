@@ -128,6 +128,23 @@ describe("the public plugin", () => {
     assert.equal(pub.privacyPolicyUrl, "https://www.bundu.org/legal/privacy");
   });
 
+  // Codex and ChatGPT show these. Codex takes ./ paths from the plugin's root.
+  it("gives Codex and ChatGPT a square logo and the Mzizi site, privacy and terms", () => {
+    const listing = portable.extensions["com.openai"].interface;
+    for (const key of ["logo", "composerIcon"]) {
+      assert.match(listing[key], /^\.\/assets\//, key);
+      const png = readFileSync(join(root, "plugins/mzizi", listing[key]));
+      assert.equal(png.subarray(1, 4).toString(), "PNG", key);
+      const [w, h] = [png.readUInt32BE(16), png.readUInt32BE(20)];
+      assert.equal(w, h, key);
+      assert.ok(w >= 48 && w <= 4096, key);
+    }
+    assert.equal(listing.websiteURL, "https://mzizi.dev");
+    assert.equal(listing.privacyPolicyURL, "https://mzizi.dev/legal/privacy");
+    assert.equal(listing.termsOfServiceURL, "https://mzizi.dev/legal/terms");
+    assert.ok(listing.shortDescription.length <= 30);
+  });
+
   it("ships its two commands and the fundi agent, each described", () => {
     const own = files
       .map((f) => relative("plugins/mzizi", f))
