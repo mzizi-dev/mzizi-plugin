@@ -18,11 +18,11 @@ the crates in its `mzizi-rs/` workspace. The plan is `docs/roots/RFC-roots.md` t
 components are **the React build**: they keep working for existing React apps, and they are
 deprioritised, so no new work goes into them.
 
-The versions and counts here are those of registry v4.65.0 (`a4cc8f8`, 2026-12-25): the crates at
-**0.20.0** on crates.io, and `contracts/` with 89 component contracts in four families, beside the
+The versions and counts here are those of registry v4.70.0 (`05249f9`, 2026-12-26): the crates at
+**0.21.0** on crates.io, and `contracts/` with 89 component contracts in four families, beside the
 `lib/` family. The rest was written from registry v4.18.0 (2026-11-01) and is newer only where it
-names a later version, so where the two could differ, read the live source. In 0.20.0
-`BottomNavItem` gained `icon` and `active_icon`: end each item in `..BottomNavItem::default()`.
+names a later version, so where the two could differ, read the live source. `BottomNavItem`
+gained `icon` and `active_icon` in 0.20.0 and `aside` in 0.21.0: end each item in `..BottomNavItem::default()`.
 This skill replaces three earlier ones: `scaffold-component` (now "Contributing a component"), `simplify` (now "Reuse before build")
 and the frontend half of `ecosystem-app-setup` (now "Starting an app"). Tokens, brand and the
 Ubuntu constraints are in the `mzizi-design` skill.
@@ -40,7 +40,7 @@ Take only what you use:
 
 ```toml
 [dependencies]
-mzizi-roots = { version = "0.20", default-features = false, features = ["brand"] }
+mzizi-roots = { version = "0.21", default-features = false, features = ["brand"] }
 ```
 
 To follow `main`, or pin a commit, install from git. Cargo finds a crate by name anywhere in the
