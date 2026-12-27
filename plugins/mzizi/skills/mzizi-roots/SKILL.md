@@ -391,7 +391,7 @@ package), so `mz contract` does not read a Roots `CONTRACT`.
 The registry's
 [`contracts/`](https://github.com/mzizi-dev/mzizi-registry/tree/main/contracts) holds a
 machine-readable, versioned contract for every component of `@bundu/ui` (built in
-`mzizi-dev/packages-npm`), in two families of one format:
+`mzizi-dev/bundu-sdk`), in two families of one format:
 
 - **`app/`, the Mzizi Dashboard Standard** (since registry `a298a4e`, 2026-10-04,
   mzizi-registry #404): the one dashboard design for every product in the Bundu ecosystem,
@@ -436,7 +436,7 @@ bulkhead, rate limiter, fallback chain, deadline) and the N8 chaos engine, in th
 (`schema/lib-contract.schema.json`), each invariant held by a test in the implementing crate
 (mzizi-registry #585, released in v4.18.0).
 
-Four fields are requirements. packages-npm's contract test evaluates the first three on the
+Four fields are requirements. bundu-sdk's contract test evaluates the first three on the
 rendered Astro build; the responsive rules are prose. The values below are the Dashboard
 Standard's; the Discover Standard's differ (below):
 
@@ -479,7 +479,7 @@ The registry's own suites evaluate them: `__tests__/astro/contracts.test.ts` ren
 `.astro` in every state (Astro's container, no renderer), `__tests__/contracts/
 tsx-contracts.test.tsx` renders every `contract`-identity `.tsx` with the same runner
 (`contracts/runner.ts`), and `__tests__/contracts/contracts.test.tsx` validates every contract
-against the schema and the grammar and checks each identity-only sibling. packages-npm's
+against the schema and the grammar and checks each identity-only sibling. bundu-sdk's
 `src/app/contracts.test.ts` runs the same contracts again on the built package. A crate's own `CONTRACT`
 and `tests/contract.rs` still run as before.
 
@@ -562,12 +562,12 @@ a local copy only while that upstream pull request is open, marked at the top of
 1. Edit `contracts/<family>/<name>.contract.json` in the registry and bump its `version`:
    major when a clause, prop, slot or state is removed or narrowed, minor when one is added,
    patch for prose. A new family also needs its directory in `FAMILIES` in
-   `__tests__/contracts/contracts.test.tsx` and in packages-npm's `scripts/contract-paths.mjs`.
+   `__tests__/contracts/contracts.test.tsx` and in bundu-sdk's `scripts/contract-paths.mjs`.
 2. Update `contracts/index.json` and the README's coverage table for that family. The test
    fails if either disagrees.
 3. Run `pnpm test` in the registry, then `pnpm contracts:fetch <branch>` and `pnpm test` in
-   packages-npm. The Astro build must pass the new contract before either side merges. Never
-   edit the copy in packages-npm.
+   bundu-sdk. The Astro build must pass the new contract before either side merges. Never
+   edit the copy in bundu-sdk.
 
 **The detail pattern** (mzizi-registry #429; docs.mzizi.dev/patterns/discover-detail): the
 page for one item reached from a discover page uses five more `discover/` contracts, each an
