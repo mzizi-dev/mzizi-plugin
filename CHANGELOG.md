@@ -2,6 +2,10 @@
 
 Each section is one release. Its heading names the plugin versions in it, and a merge to `main` releases them.
 
+## mzizi 1.23.0, mzizi-dev 0.13.0 (2026-12-27)
+
+- **Changed:** both plugins carry `@nyuchi/mzizi-skills` 0.35.0 (was 0.34.0).
+
 ## mzizi 1.22.0, mzizi-dev 0.12.0 (2026-12-26)
 
 - **Changed:** both plugins carry `@nyuchi/mzizi-skills` 0.34.0 (was 0.33.0).
