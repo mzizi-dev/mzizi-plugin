@@ -22,7 +22,7 @@ state today, and a skill that implied otherwise would mislead you:
 - **The Rust building blocks exist.** Mzizi Roots server components (the `mzizi-roots-server`
   crate: `mzizi-assurance`, `mzizi-fundi`, `mzizi-docs`, `mzizi-discovery`) are sans-IO cores
   meant to be mounted in a Worker. The `workers-rs` adapter crate (`mzizi-worker`) is planned
-  and has not landed, so today the Worker writes its own few lines of adapter.
+  and is not on crates.io (do not add a crate of that name), so today the Worker writes its own few lines of adapter.
 - **The Mzizi language has one backend slice, and it serves nothing live.** A `service` with
   HTTP routes and handlers (`when`, `header`, `respond`) exists on the language's `main`
   (RFC-0011; `mzizi-dev/mzizi` `main` at `cf3a44e`, 2026-11-01). `mz check` checks it, `mz contract` runs it in
@@ -197,6 +197,8 @@ states the same facts as `example` and `ensure` clauses (below), but nothing low
 service to a Worker, so a Rust Worker keeps its contract in its tests.
 
 ### Project setup
+
+Ask the person before you run these: they install programs for the whole machine.
 
 ```bash
 npm install -g wrangler

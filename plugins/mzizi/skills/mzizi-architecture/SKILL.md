@@ -99,6 +99,8 @@ package, `@bundu/ui/contracts/app/*`.
 
 ### 2. Install it (Astro, the default)
 
+Ask the person before you install it, unless they already asked for it.
+
 ```bash
 npm install @bundu/ui          # 1.7.0 or later: the header, phone menu, Profile and Settings
 ```
@@ -249,8 +251,9 @@ These were found in the registry at v4.18.0, still hold at v4.65.0, and are trac
 - No shell contract exists for marketing sites (`site/` has no `site-shell`). The N6 doctrine
   names a "Site Standard", but docs.mzizi.dev has no page for it.
 
-When you hit one of these, open or comment on the registry issue instead of building a local
-shell.
+When you hit one of these, the answer is a registry issue, not a local shell. An issue or a
+comment is public and goes out under the person's name: show them the text and ask before you
+open or post it.
 
 ## System architecture
 
