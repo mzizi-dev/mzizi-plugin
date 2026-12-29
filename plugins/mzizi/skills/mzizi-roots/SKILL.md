@@ -54,6 +54,9 @@ cargo add mzizi-roots --git https://github.com/mzizi-dev/mzizi-registry
 mzizi-brand = { git = "https://github.com/mzizi-dev/mzizi-registry", rev = "<commit>" }
 ```
 
+Ask the person before you run an install command, here and below, unless they already asked for
+that package: it downloads code and changes their project.
+
 A single node crate works too (`cargo add mzizi-ui`). Read a crate's own `Cargo.toml` at the
 commit you pin for what it depends on; this skill does not restate it.
 
@@ -112,7 +115,8 @@ bulkhead, rate limiter, fallback chain and deadline, each a sans-IO state machin
 `crate-for-node.json` still maps `n5-resilience` to `mzizi-data`. `mzizi-chaos-engine` (N8, a
 seeded deterministic fault schedule for chaos tests that refuses to run in production) is the
 same. N4 safety and N6 pages have no crate (N6 never will: a page implements nothing). A Workers adapter
-(`mzizi-worker`) is planned for `mzizi-roots-server` and has not landed.
+(`mzizi-worker`) is planned for `mzizi-roots-server` and is not on crates.io: do not add a
+crate of that name.
 
 The markdown renderer is not in `mzizi-ui`: it moved to `mzizi-roots` in mzizi-registry #710, so read it from there and not from the `n2-primitives` row.
 
@@ -180,7 +184,7 @@ The frontend is either **Astro** (pure `.astro` components, or Roots rendered un
   where you need a working path today.
 - **Astro, interactive islands.** Compile the behaviour to one wasm module per page and wrap it
   as a custom element. **Not packaged yet**: the wrapper crate (`mzizi-islands`) is proposed for
-  batch 2 of the RFC.
+  batch 2 of the RFC and is not on crates.io: do not add a crate of that name.
 
 - **Astro, pure `.astro` components** (mzizi-registry #397, owner decision 2026-10-04). The
   registry is the single source of every component in every format: `.tsx`, `.rs`, `.astro`
@@ -555,7 +559,8 @@ contracts state differently:
 app needs that Mzizi does not have, or a change to one it has, goes upstream immediately: its
 contract in the registry, its build in `@bundu/ui` and its page on docs.mzizi.dev. An app keeps
 a local copy only while that upstream pull request is open, marked at the top of the file with
-`TODO(mzizi): <upstream PR URL>`.
+`TODO(mzizi): <upstream PR URL>`. Ask the person before you open an issue or a pull request, or
+comment on one: it is public and goes out under their name.
 
 ### Changing a contract
 
