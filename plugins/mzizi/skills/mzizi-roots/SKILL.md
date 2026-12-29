@@ -1,6 +1,6 @@
 ---
 name: mzizi-roots
-description: "Use this skill for anything involving Mzizi's components: using them, starting an app on them, or contributing one. Mzizi Roots is Mzizi's own components in Rust (UI and server components) from mzizi-dev/mzizi-registry. Covers `cargo add mzizi-roots` / `mzizi-roots-server`, what mzizi_execute get_component returns (Rust first), the node-to-crate map, `pub const CONTRACT`, the contracts in the registry's contracts/ for the Dashboard Standard (app/, 45 components) and the Discover Standard (discover/, 16 components; no script, server-filled shells): read one before building or changing a @bundu/ui component. Also no-JS fallback, density and floors (45px touch and 24px desktop hit regions, 17px body, 14px captions, spacing layers, number rule) and brand-overlay rules, the frontend paths (pure .astro via `mz add --type astro`, Astro with Roots, pure Rust; Next.js adopts the .tsx), reuse before build, and adding a component (node, .rs, .tsx, registry.json, the gates). Files are the data layer: no database."
+description: "Use this skill for anything involving Mzizi's components: using them, starting an app on them, or contributing one. Mzizi Roots is Mzizi's own components in Rust (UI and server components) from mzizi-dev/mzizi-registry. Covers `cargo add mzizi-roots` / `mzizi-roots-server`, what mzizi_execute get_component returns (Rust first), the node-to-crate map, `pub const CONTRACT`, the contracts in the registry's contracts/ for the Dashboard Standard (app/) and the Discover Standard (discover/; no script, server-filled shells): read one before building or changing a @bundu/ui component. Also no-JS fallback, density and floors (45px touch and 24px desktop hit regions, 17px body, 14px captions, spacing layers, number rule) and brand-overlay rules, the frontend paths (pure .astro via `mz add --type astro`, Astro with Roots, pure Rust; Next.js adopts the .tsx), reuse before build, and adding a component (node, .rs, .tsx, registry.json, the gates). Files are the data layer: no database."
 ---
 
 # Mzizi Roots — the Rust build of Mzizi's components
@@ -18,9 +18,10 @@ the crates in its `mzizi-rs/` workspace. The plan is `docs/roots/RFC-roots.md` t
 components are **the React build**: they keep working for existing React apps, and they are
 deprioritised, so no new work goes into them.
 
-The versions and counts here are those of registry v4.70.0 (`05249f9`, 2026-12-26): the crates at
-**0.21.0** on crates.io, and `contracts/` with 89 component contracts in four families, beside the
-`lib/` family. The rest was written from registry v4.18.0 (2026-11-01) and is newer only where it
+Versions and counts move with every registry release, so this skill does not pin them: the
+`list_crates` operation of the Mzizi MCP gives each crate's current version, `cargo add` takes the
+newest, and the registry's `contracts/index.json` lists every component contract (four families,
+`app/`, `ui/`, `discover/` and `site/`, beside `lib/`). The text was written from registry v4.18.0 (2026-11-01) and is newer only where it
 names a later version, so where the two could differ, read the live source. `BottomNavItem`
 gained `icon` and `active_icon` in 0.20.0 and `aside` in 0.21.0: end each item in `..BottomNavItem::default()`.
 This skill replaces three earlier ones: `scaffold-component` (now "Contributing a component"), `simplify` (now "Reuse before build")
@@ -36,11 +37,11 @@ cargo add mzizi-roots           # UI: tokens + ui + brand + shell (all default f
 cargo add mzizi-roots-server    # server: assurance + fundi + docs + discovery
 ```
 
-Take only what you use:
+Take only what you use. `cargo add` writes the newest version into `Cargo.toml`, so there is no
+version to copy from here:
 
-```toml
-[dependencies]
-mzizi-roots = { version = "0.21", default-features = false, features = ["brand"] }
+```sh
+cargo add mzizi-roots --no-default-features --features brand
 ```
 
 To follow `main`, or pin a commit, install from git. Cargo finds a crate by name anywhere in the
@@ -111,8 +112,9 @@ One crate per registry node that has Rust. The map is `mzizi-rs/crate-for-node.j
 
 N5 resilience has a crate since 0.7.0: `mzizi-resilience` (circuit breaker, retry backoff,
 bulkhead, rate limiter, fallback chain and deadline, each a sans-IO state machine with a
-`contracts/lib/` contract). Depend on it directly; no umbrella re-exports it yet, and
-`crate-for-node.json` still maps `n5-resilience` to `mzizi-data`. `mzizi-chaos-engine` (N8, a
+`contracts/lib/` contract). Since 0.27.0 a fallback chain can also be awaited (`Chain`), and
+a set of breakers (`BreakerSet`) and a store for the last good answer (`LastGood`) are there
+too. Depend on it directly; no umbrella re-exports it yet. `mzizi-chaos-engine` (N8, a
 seeded deterministic fault schedule for chaos tests that refuses to run in production) is the
 same. N4 safety and N6 pages have no crate (N6 never will: a page implements nothing). A Workers adapter
 (`mzizi-worker`) is planned for `mzizi-roots-server` and is not on crates.io: do not add a
@@ -120,8 +122,7 @@ crate of that name.
 
 The markdown renderer is not in `mzizi-ui`: it moved to `mzizi-roots` in mzizi-registry #710, so read it from there and not from the `n2-primitives` row.
 
-The registry has 710 items and 64 `.rs` files at v4.65.0. Cite `GET https://api.mzizi.dev/v1/ui` or
-`/v1/stats` for a current count rather than repeating these. To find a component's crate, read
+For a current count of items or of `.rs` files, cite `GET https://api.mzizi.dev/v1/ui` or `/v1/stats`. To find a component's crate, read
 `rust.crate` from `mzizi_execute get_component`, or take its node directory and read the table above.
 `https://api.mzizi.dev/v1/rs/<name>` also serves a `crate` field, derived from the same map on
 registry `main`; the API serves the registry at a pinned commit, and until the gateway's pin
@@ -415,7 +416,7 @@ machine-readable, versioned contract for every component of `@bundu/ui` (built i
 | `contracts/discover/<name>.contract.json`         | one Discover Standard component's contract                                         |
 | `contracts/site/<name>.contract.json`             | one marketing-site component's contract                                            |
 | `contracts/ui/<name>.contract.json`               | one Astro port of a registry primitive (native select, segmented control, …)       |
-| `contracts/index.json`                            | all 89 component contracts with their version and `.astro`, `.tsx`, `.rs` items    |
+| `contracts/index.json`                            | every component contract with its version and `.astro`, `.tsx`, `.rs` items        |
 | `contracts/README.md`                             | the coverage tables, the recorded gaps, the shared rules, how to change a contract |
 
 **Read the contract before you build or change a `@bundu/ui` component, in any language.** It is
@@ -670,23 +671,23 @@ The node decides the **directory**, the directory decides the **crate** that com
 (`mzizi-rs/crate-for-node.json`), and the directory is what the build reads. Choosing the node
 and choosing where the file goes are the same decision.
 
-| Node              | Directory            | Crate             | What belongs there                                                          |
-| ----------------- | -------------------- | ----------------- | --------------------------------------------------------------------------- |
-| N1 tokens         | `n1-tokens/`         | `mzizi-tokens`    | A token value or emitter (colour, spacing, motion, radius), not a component |
-| N2 primitive      | `n2-primitives/`     | `mzizi-ui`        | Generic UI: button, card, input, dialog, toolbar, bento-grid                |
-| N3 brand          | `n3-brand/`          | `mzizi-brand`     | A branded composition with the mineral palette                              |
-| N4 safety         | `n4-safety/`         | none yet          | A conditional-rendering gate: permission, geo, rate limit                   |
-| N5 resilience     | `n5-resilience/`     | none yet          | Error boundary, skeleton, offline banner, fallback chain                    |
-| N6 pages          | `n6-pages/`          | none yet          | Full-screen layout composition                                              |
-| N7 shell          | `n7-shell/`          | `mzizi-shell`     | App container: navigation, routing, lifecycle                               |
-| N8 assurance      | `n8-assurance/`      | `mzizi-assurance` | Instrumentation, a11y audit, RTL conformity, probes                         |
-| N9 fundi          | `n9-fundi/`          | `mzizi-fundi`     | Automated healing (a rung)                                                  |
-| N10 documentation | `n10-documentation/` | `mzizi-docs`      | Docs, AI instructions, docs infrastructure (a rung)                         |
-| N11 discovery     | `n11-discovery/`     | `mzizi-discovery` | SEO / AIO surfaces: if the machine can't see it, it doesn't exist (a rung)  |
-| N12 skills        | none in the registry | none              | Agent skills (a rung), authored in `mzizi-dev/agent-tools/mzizi-skills/`    |
-| N13 identity      | `n13-identity/`      | none yet          | A person's Profile and Settings, and the rules behind them (a rung)         |
+| Node              | Directory            | Crate              | What belongs there                                                          |
+| ----------------- | -------------------- | ------------------ | --------------------------------------------------------------------------- |
+| N1 tokens         | `n1-tokens/`         | `mzizi-tokens`     | A token value or emitter (colour, spacing, motion, radius), not a component |
+| N2 primitive      | `n2-primitives/`     | `mzizi-ui`         | Generic UI: button, card, input, dialog, toolbar, bento-grid                |
+| N3 brand          | `n3-brand/`          | `mzizi-brand`      | A branded composition with the mineral palette                              |
+| N4 safety         | `n4-safety/`         | none yet           | A conditional-rendering gate: permission, geo, rate limit                   |
+| N5 resilience     | `n5-resilience/`     | `mzizi-resilience` | Error boundary, skeleton, offline banner, fallback chain                    |
+| N6 pages          | `n6-pages/`          | none yet           | Full-screen layout composition                                              |
+| N7 shell          | `n7-shell/`          | `mzizi-shell`      | App container: navigation, routing, lifecycle                               |
+| N8 assurance      | `n8-assurance/`      | `mzizi-assurance`  | Instrumentation, a11y audit, RTL conformity, probes                         |
+| N9 fundi          | `n9-fundi/`          | `mzizi-fundi`      | Automated healing (a rung)                                                  |
+| N10 documentation | `n10-documentation/` | `mzizi-docs`       | Docs, AI instructions, docs infrastructure (a rung)                         |
+| N11 discovery     | `n11-discovery/`     | `mzizi-discovery`  | SEO / AIO surfaces: if the machine can't see it, it doesn't exist (a rung)  |
+| N12 skills        | none in the registry | none               | Agent skills (a rung), authored in `mzizi-dev/agent-tools/mzizi-skills/`    |
+| N13 identity      | `n13-identity/`      | none yet           | A person's Profile and Settings, and the rules behind them (a rung)         |
 
-A node with no crate yet (N4, N5, N6, N13) takes a `.tsx` today. Adding its first `.rs` means adding
+A node with no crate yet (N4, N6, N13) takes a `.tsx` today. Adding its first `.rs` means adding
 its crate and its `crate-for-node.json` entry in the same pull request; `pnpm rust:generate`
 refuses Rust that no crate claims.
 
@@ -865,9 +866,10 @@ computed locally and needs no account:
 mzizi_execute {"operation": "check_accessibility", "arguments": {"foreground": "#FFFFFF", "background": "#0047AB"}}
 ```
 
-It returns the WCAG contrast ratio with AA/AAA verdicts and whether the pair clears 7:1, the
-body-text floor. Non-body text needs 4.5:1 and UI parts 3:1 (five button-label roles hold 4.5:1);
-the tool does not compute APCA, so read the role values in `mzizi_execute get_tokens` for those.
+It returns the WCAG contrast ratio with AA/AAA verdicts and whether the pair clears the floor for
+its `role`: `body` text at 7:1 (the default), `non-body` text (captions, timestamps, metadata, and
+the five button-label roles) at 4.5:1, and `ui` parts (focus rings, control edges) at 3:1. Pass
+`role` for anything that is not body text. The tool does not compute APCA, so read the role values in `mzizi_execute get_tokens` for those.
 
 ### Step 7 — Before you open the PR
 
@@ -912,7 +914,7 @@ body that a component changed, so the site, the docs and the skills are updated 
 ## The React build
 
 `npx shadcn@latest add https://api.mzizi.dev/v1/ui/<name>` installs the `.tsx` for an existing
-React app, for all 577 items. Always pass the absolute URL: a bare name resolves against
+React app, for every item that has one. Always pass the absolute URL: a bare name resolves against
 shadcn's own registry and installs a different component. `mz add <name>` installs the React
 build too. Neither is where new work goes.
 

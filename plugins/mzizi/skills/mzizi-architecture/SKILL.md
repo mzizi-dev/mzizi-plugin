@@ -19,8 +19,9 @@ pattern that you need, or has one that is wrong, change it in `mzizi-dev/mzizi-r
 contract in `contracts/` and its build in `@bundu/ui`. Keep a local copy only while that pull
 request is open, marked `TODO(mzizi): <PR URL>`. Never fork the shell or restyle it locally.
 
-This skill describes registry `main` at v4.70.0 (`05249f9`, 2026-12-26), the Roots crates at
-0.21.0 and `@bundu/ui` 1.7.0. Counts move, so read the live sources below rather than this text.
+This skill was written against registry v4.70.0 (`05249f9`, 2026-12-26). Versions and counts move, so
+read the live sources below rather than this text: `mzizi_execute list_crates` for the Roots crates,
+and `npm view @bundu/ui version` for the React and Astro build.
 
 ## Design architecture: the DNA helix
 
