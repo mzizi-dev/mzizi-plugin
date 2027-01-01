@@ -47,10 +47,8 @@ which thing is which when you describe it:
   they are.
 
 This skill describes `mzizi-dev/mzizi` `main` at `v0.37.0` (2026-12-29). The released `mz`
-0.19.0 carries compiler 0.33.0, which has every construct below. The source releases through v0.37.0 refine
-module and program diagnostics and correct documentation; these diagnostic fixes are not in
-the published compiler 0.33.0. Where this skill and the code disagree, **the code
-is the fact** (RFC-0003 §7.1): run `mz harness version` and `mz harness entry <name>` to ask the
+0.19.1 carries the same compiler, 0.37.0, so it has every construct below. Where this skill and the
+code disagree, **the code is the fact** (RFC-0003 §7.1): run `mz harness version` and `mz harness entry <name>` to ask the
 `mz` you have. Every complete example below passes `mz check` and, for a component or a service,
 `mz contract` at that version, and every program prints the output shown, except the two marked
 wrong on purpose.

@@ -45,12 +45,13 @@ guessing. It has three tools:
 ## Rules
 
 - **The shell comes first.** A signed-in app needs `AppShell` and a public discover site needs
-  `DiscoverShell`, both from `@bundu/ui`, mounted once in one layout every page uses. If it is
-  missing, installing it is the first edit you propose.
-- **Install, never hand-write, what the registry owns.** Run the install line that
-  `mzizi_execute get_component` returns for the build you need: Rust (`cargo add`), Astro, or
-  React by its full `https://api.mzizi.dev/v1/ui/<name>` URL, because a bare name installs
-  shadcn's own component.
+  `DiscoverShell`, mounted once in one layout every page uses. If it is missing, adding it is the
+  first edit you propose: `mz add app-shell` or `mz add discover-shell`, or the import from
+  `@bundu/ui` in a Bundu product.
+- **Add, never hand-write, what the registry owns.** `mz add <name>`
+  (`npx @nyuchi/mzizi-cli add <name>`) is the first way in every project: it writes the Astro or
+  React files with the parts they need, and in Rust it names the crate to add. Show the person the
+  plan from `--dry-run` first. Afterwards run the `npm install` or `cargo add` line it prints.
 - **Upstream first.** If the registry lacks a component, a shell or a pattern, propose the
   change in `mzizi-dev/mzizi-registry` (its contract, then its builds). Mark any local stopgap
   `TODO(mzizi): <PR URL>`.
