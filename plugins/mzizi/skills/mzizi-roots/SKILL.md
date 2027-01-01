@@ -1,6 +1,6 @@
 ---
 name: mzizi-roots
-description: "Use this skill for anything involving Mzizi's components: using them, starting an app on them, or contributing one. Mzizi Roots is Mzizi's own components in Rust (UI and server components) from mzizi-dev/mzizi-registry. Covers `cargo add mzizi-roots` / `mzizi-roots-server`, what mzizi_execute get_component returns (Rust first), the node-to-crate map, `pub const CONTRACT`, the contracts in the registry's contracts/ for the Dashboard Standard (app/) and the Discover Standard (discover/; no script, server-filled shells): read one before building or changing a @bundu/ui component. Also no-JS fallback, density and floors (45px touch and 24px desktop hit regions, 17px body, 14px captions, spacing layers, number rule) and brand-overlay rules, the frontend paths (pure .astro via `mz add --type astro`, Astro with Roots, pure Rust; Next.js adopts the .tsx), reuse before build, and adding a component (node, .rs, .tsx, registry.json, the gates). Files are the data layer: no database."
+description: "Use this skill for anything involving Mzizi's components: using them, starting an app on them, or contributing one. Mzizi Roots is Mzizi's own components in Rust (UI and server components) from mzizi-dev/mzizi-registry. Covers `mz add`, the first way to add a component to any project, when to use a package instead (`@bundu/ui`, `cargo add mzizi-roots`), what mzizi_execute get_component returns (Rust first), the node-to-crate map, `pub const CONTRACT`, the contracts in the registry's contracts/ for the Dashboard Standard (app/) and the Discover Standard (discover/; no script, server-filled shells): read one before building or changing a @bundu/ui component. Also no-JS fallback, density and floors (45px touch and 24px desktop hit regions, 17px body, 14px captions, spacing layers, number rule) and brand-overlay rules, the frontend paths (pure .astro, Astro with Roots, pure Rust; Next.js adopts the .tsx), reuse before build, and adding a component (node, .rs, .tsx, registry.json, the gates)."
 ---
 
 # Mzizi Roots — the Rust build of Mzizi's components
@@ -28,7 +28,55 @@ This skill replaces three earlier ones: `scaffold-component` (now "Contributing 
 and the frontend half of `ecosystem-app-setup` (now "Starting an app"). Tokens, brand and the
 Ubuntu constraints are in the `mzizi-design` skill.
 
-## Install
+## Install: `mz add` first
+
+`mz` is the Mzizi CLI, and `mz add` is the first way to put a Mzizi component into any project. It
+works the way shadcn does: the source lands in the person's own project, with every registry part
+it needs, and no account is asked for. Run it from the project's root:
+
+```sh
+npx @nyuchi/mzizi-cli add button --dry-run   # shows the files and packages, writes nothing
+npx @nyuchi/mzizi-cli add button             # writes them
+```
+
+`npm i -g @nyuchi/mzizi-cli`, `cargo install mzizi-cli --locked` or `brew install mzizi-dev/tap/mz`
+installs it as `mz`; the rest of this skill writes `mz add`. It takes several names at once.
+
+| The project has                           | `mz add button` does                                                      |
+| ----------------------------------------- | ------------------------------------------------------------------------- |
+| `astro` (with or without React islands)   | writes pure `.astro` into `src/components/mzizi/`                         |
+| `react` or `next`, or a `components.json` | writes `.tsx` into `components/ui/`, and helpers into `lib/` and `hooks/` |
+| only a `Cargo.toml`                       | writes no file: names the crate and prints the `cargo add` line to run    |
+| anything else                             | asks for `--type mzizi`, `tsx` or `astro` instead of guessing             |
+
+On iPhone and Android the registry has the tokens today: `mz add mzizi-tokens-swift` and
+`mz add mzizi-tokens-kotlin`.
+
+Four things it leaves to you:
+
+- **The packages.** It prints the `npm install` or `cargo add` line under "Still to do" and does not
+  run it.
+- **The stylesheet.** A component reads tokens, so load them once per app. In Astro, take them from
+  `@bundu/ui/styles/`. In Next.js, `mz add mzizi-tokens-globals` writes `app/globals.css`; it
+  leaves one that is there alone unless you pass `--overwrite`.
+- **Updates.** A file that exists is skipped. `--overwrite` replaces it with the registry's newest, so
+  commit first and read the diff.
+- **A component with no build for the project.** It names the types there are. Pass `--type` only if
+  that build can run there, and otherwise raise it upstream.
+
+`mz add resilience`, `mz add chaos` and `mz add harness` each add a whole library in one word, for
+the project's language. `harness` has no Astro build.
+
+### When to depend on a package instead
+
+`mz add` gives a project its own copy. A package keeps many projects on one version, so use it for
+what every product shares and should change together:
+
+- **`@bundu/ui`:** the stylesheets, the brand overlays, and the shared shell, header, phone menu and
+  Profile of the Bundu products (the `mzizi-architecture` skill). A product that already depends on
+  it imports a part from there instead of adding a second copy.
+- **The crates:** Rust is always a dependency. `mz add <name>` names the crate of one component; the
+  umbrellas below bring a whole side.
 
 Two umbrella crates with no code of their own re-export the node crates behind features:
 
@@ -61,9 +109,8 @@ that package: it downloads code and changes their project.
 A single node crate works too (`cargo add mzizi-ui`). Read a crate's own `Cargo.toml` at the
 commit you pin for what it depends on; this skill does not restate it.
 
-`mz add <name> --type mzizi` (`@nyuchi/mzizi-cli` 0.9.0 or later; `--target rust` on 0.8.0) records the crate and prints the
-`cargo add` rather than copying a `.rs` file into your project: a copied component is a fork
-of a crate module.
+`mz add` never copies a `.rs` file into your project: a copied component is a fork of a crate
+module.
 
 ## What the MCP returns
 
@@ -86,7 +133,7 @@ Rust first. It returns `{name, renamedFrom?, lead, note, rust, react, docs?, ver
   `contract … end` text, or `null`), and `files[]` with the `.rs` source inline. With no Rust
   it is `null`.
 - `react` is the React build: `build: "react"`, `status: "deprioritised"`, `install` (the
-  `npx shadcn@latest add https://api.mzizi.dev/v1/ui/<name>` line), then the `/v1/ui/<name>`
+  `mz add` line; `shadcn` holds the same install through the shadcn CLI), then the `/v1/ui/<name>`
   body. It is no longer under a `component` key (that was 0.10.x).
 
 `mzizi_execute list_components` rows carry `rustCrate` when a component has Rust, the response carries
@@ -150,8 +197,8 @@ framework the Roots UI crates were first built on (2026-11-04, across every Mziz
 ## Using a UI component
 
 Ask the registry for the component and read what it returns: `mzizi_execute get_component` gives the
-crate, the `cargo add` line, the contract and the `.rs` source, and `mz add <name> --type mzizi`
-records the crate. How a host mounts or renders the component depends on the rendering target
+crate, the install lines, the contract and the `.rs` source, and `mz add <name> --type mzizi`
+names the crate to add. How a host mounts or renders the component depends on the rendering target
 the registry has not yet decided, so there is no host example here: do not copy one from an
 older version of this skill.
 
@@ -206,19 +253,19 @@ registry's own `.tsx`, which share only what their contract's `identity` says), 
 its contract ("The Dashboard and Discover Standards' contracts" below). `@bundu/ui`
 (`@bundu/ui/app/*`, `@bundu/ui/discover/*`) is BUILT from these files at a pinned registry
 commit, and its CI fails on drift; a Next.js app adopts the same design through the registry's
-`.tsx` (`mz add app-data-table --type tsx` or
-`npx shadcn add` of `api.mzizi.dev/v1/ui/<name>`). Use them as they are: do not
+`.tsx` (`mz add app-data-table`, which infers it). Use them as they are: do not
 fork, restyle or wrap the shell or a component; fix it upstream in the registry (contract,
 `.astro` and `.tsx` together), in the same change.
 
 ## Starting an app
 
 **Install the shell first.** Before the first page, mount the app's one shell: `AppShell` for a
-signed-in app or console, `DiscoverShell` for a public discover site, both from `@bundu/ui`.
+signed-in app or console (`mz add app-shell`), `DiscoverShell` for a public discover site
+(`mz add discover-shell`). A Bundu product takes both from `@bundu/ui`.
 Then check that every page renders inside it. The `mzizi-architecture` skill has the choice, the
 install and the check. Apps built page by page without a shell are the failure it exists to
 stop. Neither shell has a Rust build yet (`rs: null`), so a Rust or Astro-with-Roots app still
-takes the shell from `@bundu/ui`.
+takes the shell's Astro build.
 
 For a new Mzizi-ecosystem app, or any app that consumes the design system. Pick the path
 first (above); these steps are the Astro one, with the pure-Rust differences noted.
@@ -249,20 +296,28 @@ Pick the app's accent through `--brand-accent` rather than hardcoding a mineral 
 gold, mukoko = tanzanite, and a Mzizi surface = hematite (a Heritage tone, not a mineral; see the
 constellation in `mzizi-design`).
 
-### 3. Add the Roots components
+### 3. Add the components
+
+```bash
+mz add app-page-header app-data-table card badge   # Astro: into src/components/mzizi/
+```
+
+Then run the `npm install` line it prints. In a pure-Rust app the same command names the crates, or
+take them all at once:
 
 ```bash
 cargo add mzizi-roots        # tokens, primitives, brand components, shell parts (no AppShell yet)
 ```
 
-For Astro, a small Rust crate (a build step, or a `workers-rs` Worker for request-time
+To put a Rust component under Astro, a small Rust crate (a build step, or a `workers-rs` Worker for request-time
 rendering) renders each component to HTML, and Astro places the fragment. The fragment carries
 the same Tailwind classes as the React build, so the stylesheet from step 2 styles it, and it
 ships no JavaScript. Which renderer that crate calls is undecided (mzizi-registry#635), so use
 the pure `.astro` components for a working path. Interactive islands (Roots compiled to wasm
 and wrapped as custom elements) are proposed and not packaged yet.
 
-Never copy component source between apps. Depend on the crate, so every app inherits fixes.
+Never copy component source from one app to another. Run `mz add` in each app, or depend on the
+crate or the package, so that each one starts from the registry's newest.
 
 ### 4. Give the app's AI assistants the doctrine
 
@@ -306,12 +361,13 @@ wiring against the registry:
 pnpm add -D @nyuchi/mzizi-cli
 pnpm exec mz explore                 # offline — snapshot the project
 pnpm exec mz plan "wire up Mzizi tokens"
+pnpm exec mz floor src               # fails on spacing under the floor
 ```
 
 Run the bins from the installed package (`pnpm exec`, or `npx` inside the project). A bare
-`npx fundi` outside it fetches an unrelated npm package called `fundi`. `explore` runs without
-credentials; `plan` and `chat` need `ANTHROPIC_API_KEY`. A plan is
-inert until you apply it, so read it before letting it write.
+`npx fundi` outside it fetches an unrelated npm package called `fundi`. None of them needs a key:
+without `ANTHROPIC_API_KEY`, `plan` prints the project's snapshot and the skills that match, for
+you to plan from. A plan writes nothing.
 
 ### 6. Verify
 
@@ -324,16 +380,15 @@ and the page is readable with JavaScript off.
 
 ### 7. An existing React app
 
-If the app is already React, the React build installs with the CLI or shadcn, by absolute URL:
+If the app is already React, `mz add` finds that out and writes the `.tsx`:
 
 ```bash
-pnpm add -D @nyuchi/mzizi-cli && pnpm exec mz add button    # infers the type (tsx here)
-npx shadcn@latest add https://api.mzizi.dev/v1/ui/mzizi-theme-provider
+mz add mzizi-theme-provider button
 ```
 
-Point `components.json` `registries.mzizi.url` at `https://api.mzizi.dev/v1/ui`. A bare name
-resolves against shadcn's own registry and installs a different component. Do not start a new
-app this way.
+Do not start a new app this way. A project that installs everything through the shadcn CLI can use
+it here too, always by absolute URL: `npx shadcn@latest add https://api.mzizi.dev/v1/ui/button`. A
+bare name installs shadcn's own component and reports success.
 
 ## Server components
 
@@ -598,10 +653,8 @@ a page, and during any refactor.
 
 1. **Reuse before build.** Search the registry first: `mzizi_search` or
    `mzizi_execute list_components` over the MCP (`https://mcp.mzizi.dev/mcp`, free), or
-   `GET https://api.mzizi.dev/v1/ui`. Where a Rust implementation exists, depend on its crate
-   (`cargo add mzizi-roots`). For the React build, install with
-   `mz add <name>` or `npx shadcn@latest add https://api.mzizi.dev/v1/ui/<name>`. Never
-   reimplement a primitive that already exists.
+   `GET https://api.mzizi.dev/v1/ui`. Then `mz add <name>`: it picks the build for the project, and
+   in Rust it names the crate. Never reimplement a primitive that already exists.
 2. **Styles are tokens.** Never hardcode a colour, radius, spacing, or motion value —
    consume `var(--…)` (or the `mzizi-tokens` consts in Rust). N1 is the only layer allowed to
    define values, so a rebrand is one edit. A new colour goes in the registry's
@@ -913,10 +966,10 @@ body that a component changed, so the site, the docs and the skills are updated 
 
 ## The React build
 
-`npx shadcn@latest add https://api.mzizi.dev/v1/ui/<name>` installs the `.tsx` for an existing
-React app, for every item that has one. Always pass the absolute URL: a bare name resolves against
-shadcn's own registry and installs a different component. `mz add <name>` installs the React
-build too. Neither is where new work goes.
+`mz add <name>` installs the `.tsx` in an existing React app, for every item that has one. The shadcn
+CLI can read the same registry by absolute URL
+(`npx shadcn@latest add https://api.mzizi.dev/v1/ui/<name>`); a bare name resolves against shadcn's
+own registry and installs a different component. New work does not go into the React build.
 
 ## See also
 
